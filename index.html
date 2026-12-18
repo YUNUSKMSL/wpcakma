@@ -28,7 +28,6 @@
     button:active{transform:scale(.97)}
     .hidden{display:none!important}
 
-    /* Auth Ekranı */
     .auth-wrap{min-height:100dvh;display:grid;place-items:center;padding:20px}
     .auth-card{
       width:min(100%,420px);padding:26px;border-radius:var(--radius);
@@ -47,7 +46,6 @@
     .btn-ghost{padding:10px 13px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:12px}
     .row{display:flex;gap:8px;align-items:center}
 
-    /* Ana Yerleşim */
     .app{display:grid;grid-template-columns:300px 1fr;min-height:100dvh;max-width:1320px;margin:0 auto}
     aside{
       border-right:1px solid var(--line);background:rgba(13,17,30,.78);
@@ -93,7 +91,6 @@
     }
     .icon-btn{padding:12px;border-radius:13px;background:#171e2e;border:1px solid var(--line)}
 
-    /* Modal (Yeni Oda/Grup & Sohbet Kilidi) */
     .modal{position:fixed;inset:0;background:rgba(4,6,12,.78);backdrop-filter:blur(8px);display:grid;place-items:center;padding:16px;z-index:50}
     .modal-card{width:min(100%,440px);background:#131929;border:1px solid var(--line);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:11px}
 
@@ -105,7 +102,6 @@
   </style>
 </head>
 <body>
-  <!-- HESAP OLUŞTUR / GİRİŞ -->
   <section id="authScreen" class="auth-wrap">
     <div class="auth-card">
       <div class="eyebrow">ÖZEL MESAJLAŞMA</div>
@@ -114,13 +110,12 @@
       <input id="authName" class="hidden" placeholder="Adın Soyadın (kayıt için)" />
       <input id="authEmail" type="email" placeholder="E-posta adresi" />
       <input id="authPass" type="password" placeholder="Şifre (en az 6 karakter)" />
-      <button id="authSubmitBtn" class="btn-primary">Giriş Yap</button>
+      <button id="authSubmitBtn" class="btn-primary" type="button">Giriş Yap</button>
       <button id="toggleAuthModeBtn" class="btn-ghost" type="button">Hesabın yok mu? Kayıt Ol</button>
       <p id="authError" class="muted" style="color:#fb7185"></p>
     </div>
   </section>
 
-  <!-- UYGULAMA -->
   <div id="appScreen" class="app hidden">
     <aside>
       <div class="me-box">
@@ -182,8 +177,13 @@
         </section>
 
         <section id="tab-settings" class="panel">
-          <strong>Oda Bilgileri</strong>
-          <p class="muted" id="roomIdInfo"></p>
+          <strong>Oda / Grup ID</strong>
+          <div class="row">
+            <input id="roomIdDisplay" readonly placeholder="Oda seçilmedi" />
+            <button id="copyRoomIdBtn" class="btn-ghost" type="button">Kopyala</button>
+          </div>
+
+          <strong style="margin-top:8px">Adı Değiştir</strong>
           <input id="renameRoomInput" placeholder="Yeni oda / grup adı" />
           <button id="renameRoomBtn" class="btn-primary" type="button">Adı Değiştir</button>
 
@@ -214,7 +214,6 @@
     </div>
   </div>
 
-  <!-- MODAL: ODA / GRUP OLUŞTUR -->
   <div id="createRoomModal" class="modal hidden">
     <div class="modal-card">
       <strong>Yeni Oda / Grup Oluştur</strong>
@@ -226,12 +225,22 @@
       <input id="newRoomPin" type="password" maxlength="8" placeholder="İsteğe bağlı sohbet PIN kilidi" />
       <div class="row">
         <button id="createRoomConfirmBtn" class="btn-primary" style="flex:1" type="button">Oluştur</button>
-        <button class="btn-ghost close-modal" type="button">İptal</button>
+        <button class="btn-ghost close-create-modal" type="button">İptal</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: SOHBET KİLİDİ -->
+  <div id="joinRoomModal" class="modal hidden">
+    <div class="modal-card">
+      <strong>ID ile Oda / Gruba Katıl</strong>
+      <input id="joinRoomIdInput" placeholder="Oda veya Grup ID yapıştır" />
+      <div class="row">
+        <button id="joinRoomConfirmBtn" class="btn-primary" style="flex:1" type="button">Katıl</button>
+        <button class="btn-ghost close-join-modal" type="button">İptal</button>
+      </div>
+    </div>
+  </div>
+
   <div id="lockModal" class="modal hidden">
     <div class="modal-card">
       <strong>Sohbet Kilitli</strong>
@@ -276,13 +285,13 @@
     let me = null;
     let isRegister = false;
     let roomsCache = {};
+    let presenceCache = {};
     let activeRoomId = null;
     let unlockedRooms = new Set();
     let roomUnsubs = [];
 
     const $ = (id) => document.getElementById(id);
 
-    // Auth geçiş
     $("toggleAuthModeBtn").onclick = () => {
       isRegister = !isRegister;
       $("authName").classList.toggle("hidden", !isRegister);
@@ -325,6 +334,7 @@
       clearRoomSubs();
       if (!user) {
         me = null;
+        activeRoomId = null;
         $("authScreen").classList.remove("hidden");
         $("appScreen").classList.add("hidden");
         return;
@@ -339,6 +349,11 @@
       set(presRef, { online: true, lastSeen: Date.now() });
       onDisconnect(presRef).set({ online: false, lastSeen: Date.now() });
 
+      onValue(ref(db, "users"), (snap) => {
+        presenceCache = snap.val() || {};
+        updateRoomSubtitle();
+      });
+
       onValue(ref(db, `userRooms/${user.uid}`), async (snap) => {
         const ids = Object.keys(snap.val() || {});
         roomsCache = {};
@@ -350,6 +365,14 @@
         if (!activeRoomId && ids.length) selectRoom(ids[0]);
       });
     });
+
+    function updateRoomSubtitle() {
+      if (!activeRoomId || !roomsCache[activeRoomId]) return;
+      const data = roomsCache[activeRoomId];
+      const memberIds = Object.keys(data.members || {});
+      const onlineCount = memberIds.filter((uid) => presenceCache[uid]?.presence?.online).length;
+      $("roomSubtitle").textContent = `${data.type === "group" ? "Grup" : "Özel Oda"} • ${memberIds.length} üye • ${onlineCount} çevrimiçi`;
+    }
 
     function renderRoomList() {
       const box = $("roomList");
@@ -385,19 +408,22 @@
       clearRoomSubs();
 
       $("activeRoomName").textContent = room.name || "Oda";
-      $("roomIdInfo").textContent = `Davet / Oda ID: ${roomId}`;
+      $("roomIdDisplay").value = roomId;
       $("renameRoomInput").value = room.name || "";
+      $("announceInput").value = room.announcement || "";
       $("pinInput").value = "";
+      updateRoomSubtitle();
 
-      const subMsg = onValue(ref(db, `rooms/${roomId}`), (snap) => {
+      const subRoom = onValue(ref(db, `rooms/${roomId}`), (snap) => {
         const data = snap.val();
         if (!data) return;
         roomsCache[roomId] = data;
         $("activeRoomName").textContent = data.name || "Oda";
+        $("roomIdDisplay").value = roomId;
         const ann = data.announcement || "";
         $("announcementBox").textContent = ann ? `Duyuru: ${ann}` : "";
         $("announcementBox").classList.toggle("hidden", !ann);
-        $("roomSubtitle").textContent = `${data.type === "group" ? "Grup" : "Özel Oda"} • ${Object.keys(data.members || {}).length} üye`;
+        updateRoomSubtitle();
       });
 
       const subChat = onValue(ref(db, `rooms/${roomId}/messages`), (snap) => {
@@ -458,7 +484,7 @@
           .join("");
       });
 
-      roomUnsubs.push(subMsg, subChat, subPolls, subCal);
+      roomUnsubs.push(subRoom, subChat, subPolls, subCal);
     }
 
     function clearRoomSubs() {
@@ -466,9 +492,10 @@
       roomUnsubs = [];
     }
 
-    // Oda / Grup oluştur
     $("openCreateRoomBtn").onclick = () => $("createRoomModal").classList.remove("hidden");
-    document.querySelectorAll(".close-modal").forEach((b) => b.onclick = () => $("createRoomModal").classList.add("hidden"));
+    document.querySelectorAll(".close-create-modal").forEach((b) => {
+      b.onclick = () => $("createRoomModal").classList.add("hidden");
+    });
 
     $("createRoomConfirmBtn").onclick = async () => {
       const name = $("newRoomName").value.trim() || "Yeni Oda";
@@ -491,18 +518,36 @@
       selectRoom(roomId);
     };
 
-    // ID ile katıl
-    $("openJoinRoomBtn").onclick = async () => {
-      const roomId = prompt("Katılmak istediğin Oda / Grup ID:");
+    $("openJoinRoomBtn").onclick = () => {
+      $("joinRoomIdInput").value = "";
+      $("joinRoomModal").classList.remove("hidden");
+    };
+    document.querySelectorAll(".close-join-modal").forEach((b) => {
+      b.onclick = () => $("joinRoomModal").classList.add("hidden");
+    });
+    $("joinRoomConfirmBtn").onclick = async () => {
+      const roomId = $("joinRoomIdInput").value.trim();
       if (!roomId) return;
-      const snap = await get(ref(db, `rooms/${roomId.trim()}`));
+      const snap = await get(ref(db, `rooms/${roomId}`));
       if (!snap.exists()) return alert("Oda bulunamadı.");
-      await set(ref(db, `rooms/${roomId.trim()}/members/${me.uid}`), true);
-      await set(ref(db, `userRooms/${me.uid}/${roomId.trim()}`), true);
-      selectRoom(roomId.trim());
+      await set(ref(db, `rooms/${roomId}/members/${me.uid}`), true);
+      await set(ref(db, `userRooms/${me.uid}/${roomId}`), true);
+      roomsCache[roomId] = snap.val();
+      $("joinRoomModal").classList.add("hidden");
+      renderRoomList();
+      selectRoom(roomId);
     };
 
-    // E-posta ile üye ekle
+    $("copyRoomIdBtn").onclick = async () => {
+      if (!activeRoomId) return;
+      try {
+        await navigator.clipboard.writeText(activeRoomId);
+        alert("Oda ID kopyalandı: " + activeRoomId);
+      } catch {
+        prompt("Bu ID'yi kopyala:", activeRoomId);
+      }
+    };
+
     $("inviteBtn").onclick = async () => {
       if (!activeRoomId) return;
       const email = $("inviteEmailInput").value.trim().toLowerCase();
@@ -517,7 +562,6 @@
       alert("Üye eklendi.");
     };
 
-    // Oda ayarları
     $("renameRoomBtn").onclick = () => {
       if (!activeRoomId) return;
       const name = $("renameRoomInput").value.trim();
@@ -553,7 +597,6 @@
     };
     $("unlockCancelBtn").onclick = () => $("lockModal").classList.add("hidden");
 
-    // Mesaj & Resim gönder
     async function sendMessage(imageData = "") {
       if (!activeRoomId || !me) return;
       const input = $("msgInput");
@@ -581,7 +624,6 @@
       e.target.value = "";
     };
 
-    // Anket & Takvim
     $("createPollBtn").onclick = () => {
       if (!activeRoomId) return;
       const question = $("pollQuestion").value.trim();
@@ -600,7 +642,6 @@
       $("eventTitle").value = "";
     };
 
-    // Sekmeler
     document.querySelectorAll("nav button").forEach((btn) => {
       btn.onclick = () => {
         const t = btn.dataset.tab;
@@ -610,7 +651,6 @@
       };
     });
 
-    // Push
     $("enablePushBtn").onclick = async () => {
       if (!("serviceWorker" in navigator) || !("PushManager" in window)) return alert("Bu tarayıcı Web Push desteklemiyor.");
       const perm = await Notification.requestPermission();
