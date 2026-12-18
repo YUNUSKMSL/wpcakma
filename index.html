@@ -15,44 +15,47 @@
       --shadow:0 24px 70px rgba(0,0,0,.38);--radius:20px;
     }
     *{box-sizing:border-box;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
-    html{background:var(--bg)}
+    html,body{margin:0;height:100dvh;overflow:hidden;background:var(--bg);color:var(--text)}
     body{
-      margin:0;min-height:100dvh;color:var(--text);
       background:
         radial-gradient(ellipse at 12% 0%,rgba(105,91,255,.18),transparent 34rem),
         radial-gradient(ellipse at 90% 12%,rgba(55,177,201,.11),transparent 28rem),
         linear-gradient(145deg,#090b14 0%,#0d1120 55%,#0a0d17 100%);
     }
     button,input,select{font:inherit;color:inherit}
-    button{border:0;cursor:pointer;font-weight:650;transition:transform .15s ease,opacity .15s ease}
+    button{border:0;cursor:pointer;font-weight:650;transition:transform .14s ease,opacity .14s ease}
     button:active{transform:scale(.97)}
     .hidden{display:none!important}
 
-    .auth-wrap{min-height:100dvh;display:grid;place-items:center;padding:20px}
+    .auth-wrap{height:100dvh;overflow-y:auto;display:grid;place-items:center;padding:20px}
     .auth-card{
-      width:min(100%,420px);padding:26px;border-radius:var(--radius);
+      width:min(100%,420px);padding:24px;border-radius:var(--radius);
       background:linear-gradient(145deg,rgba(21,27,43,.96),rgba(14,19,32,.96));
       border:1px solid var(--line);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px;
     }
     .eyebrow{font-size:11px;letter-spacing:1.8px;text-transform:uppercase;color:#a99fff;font-weight:750}
-    .auth-card h1{margin:0;font-size:26px;letter-spacing:-.8px}
+    .auth-card h1{margin:0;font-size:25px;letter-spacing:-.7px}
     .muted{color:var(--muted);font-size:13px;margin:0}
     input,select{
-      width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);
+      width:100%;min-width:0;padding:12px 14px;border-radius:12px;border:1px solid var(--line);
       background:#0d1220;outline:none;font-size:14px;
     }
     input:focus,select:focus{border-color:rgba(139,124,255,.75)}
-    .btn-primary{padding:12px 16px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff}
-    .btn-ghost{padding:10px 13px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:12px}
+    .btn-primary{padding:11px 15px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;white-space:nowrap}
+    .btn-ghost{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:12px;white-space:nowrap}
+    .btn-danger{padding:11px 15px;border-radius:12px;background:rgba(244,63,94,.16);border:1px solid rgba(244,63,94,.45);color:#fda4af;font-size:13px}
     .row{display:flex;gap:8px;align-items:center}
 
-    .app{display:grid;grid-template-columns:300px 1fr;min-height:100dvh;max-width:1320px;margin:0 auto}
+    .app{display:grid;grid-template-columns:296px 1fr;height:100dvh;max-width:1320px;margin:0 auto;position:relative}
     aside{
-      border-right:1px solid var(--line);background:rgba(13,17,30,.78);
-      padding:18px 14px;display:flex;flex-direction:column;gap:12px;
+      border-right:1px solid var(--line);background:rgba(12,16,29,.96);
+      padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
+      display:flex;flex-direction:column;gap:12px;height:100dvh;z-index:30;
     }
     .me-box{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
-    .room-list{display:flex;flex-direction:column;gap:6px;overflow-y:auto;flex:1}
+    .me-box>div{min-width:0}
+    .me-box strong,.me-box .muted{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .room-list{display:flex;flex-direction:column;gap:6px;overflow-y:auto;flex:1;padding-right:2px}
     .room-item{
       width:100%;text-align:left;padding:11px 12px;border-radius:14px;
       background:rgba(255,255,255,.03);border:1px solid transparent;display:flex;flex-direction:column;gap:3px;
@@ -60,44 +63,57 @@
     .room-item.active{background:rgba(139,124,255,.16);border-color:rgba(139,124,255,.45)}
     .room-meta{font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
 
-    .chat-area{display:flex;flex-direction:column;min-height:100dvh;padding:0 20px;position:relative}
+    .drawer-backdrop{display:none;position:fixed;inset:0;background:rgba(3,5,10,.68);backdrop-filter:blur(4px);z-index:25}
+    .drawer-backdrop.open{display:block}
+
+    .chat-area{display:flex;flex-direction:column;height:100dvh;min-width:0;padding:0 18px}
     header{
-      min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+      flex:0 0 auto;min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:10px;
       border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top);
     }
-    .status-dot{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
-    .status-dot::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok)}
+    .header-left{display:flex;align-items:center;gap:10px;min-width:0}
+    .header-left>div{min-width:0}
+    #activeRoomName{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+    .status-dot{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);white-space:nowrap}
+    .status-dot::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok);flex:0 0 auto}
+    #drawerBtn{display:none}
 
-    nav{display:flex;gap:6px;padding:10px 0 4px;flex-wrap:wrap}
-    nav button{padding:8px 14px;border-radius:11px;background:rgba(255,255,255,.04);color:var(--muted);font-size:12.5px}
+    nav{flex:0 0 auto;display:flex;gap:6px;padding:10px 0 6px;overflow-x:auto;scrollbar-width:none}
+    nav::-webkit-scrollbar{display:none}
+    nav button{flex:0 0 auto;padding:8px 13px;border-radius:11px;background:rgba(255,255,255,.04);color:var(--muted);font-size:12.5px}
     nav button.active{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff}
 
-    main{flex:1;display:flex;flex-direction:column;gap:12px;padding:10px 0 18px}
-    .banner{padding:11px 14px;border-radius:14px;background:rgba(139,124,255,.12);border:1px solid rgba(139,124,255,.3);font-size:13px}
-    .panel{display:none;flex-direction:column;gap:12px;background:rgba(18,24,39,.9);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+    main{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:6px 0 8px}
+    .banner{flex:0 0 auto;padding:10px 13px;border-radius:14px;background:rgba(139,124,255,.12);border:1px solid rgba(139,124,255,.3);font-size:12.5px}
+    .panel{display:none;flex-direction:column;gap:11px;background:rgba(18,24,39,.92);border:1px solid var(--line);border-radius:var(--radius);padding:16px;overflow-y:auto;flex:1;min-height:0}
     .panel.active{display:flex}
-    #tab-chat{background:none;border:0;padding:0;flex:1}
-    #messages{display:flex;flex-direction:column;gap:10px;max-height:calc(100dvh - 285px);overflow-y:auto;padding-right:4px}
-    .msg{max-width:74%;padding:11px 14px;border-radius:17px 17px 17px 5px;background:#171e2e;border:1px solid rgba(255,255,255,.07);align-self:flex-start;line-height:1.45;font-size:14px;overflow-wrap:anywhere}
+    #tab-chat{background:none;border:0;padding:0;overflow:hidden}
+    #messages{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px 10px}
+    .msg{max-width:80%;padding:10px 13px;border-radius:17px 17px 17px 5px;background:#171e2e;border:1px solid rgba(255,255,255,.07);align-self:flex-start;line-height:1.45;font-size:14px;overflow-wrap:anywhere}
     .msg.me{border-radius:17px 17px 5px 17px;background:linear-gradient(135deg,#7065df,#4f79df);border:0;align-self:flex-end}
     .msg-author{font-size:11px;opacity:.78;margin-bottom:3px}
-    .msg img{max-width:260px;max-height:260px;border-radius:12px;display:block;margin-top:6px;cursor:pointer}
+    .msg img{max-width:min(260px,100%);max-height:240px;border-radius:12px;display:block;margin-top:6px;cursor:pointer}
     .reactions{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
     .reactions button{padding:3px 8px;font-size:11px;border-radius:999px;background:rgba(5,8,17,.3);border:1px solid rgba(255,255,255,.14)}
 
-    footer{
-      position:sticky;bottom:0;padding:10px 0 max(16px,env(safe-area-inset-bottom));
-      display:flex;gap:8px;align-items:center;background:linear-gradient(180deg,transparent,rgba(9,11,20,.96) 28%);
-    }
-    .icon-btn{padding:12px;border-radius:13px;background:#171e2e;border:1px solid var(--line)}
+    footer{flex:0 0 auto;padding:8px 0 calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center}
+    .icon-btn{flex:0 0 auto;padding:12px;border-radius:13px;background:#171e2e;border:1px solid var(--line)}
+    #sendBtn{flex:0 0 auto}
 
-    .modal{position:fixed;inset:0;background:rgba(4,6,12,.78);backdrop-filter:blur(8px);display:grid;place-items:center;padding:16px;z-index:50}
-    .modal-card{width:min(100%,440px);background:#131929;border:1px solid var(--line);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:11px}
+    .modal{position:fixed;inset:0;background:rgba(4,6,12,.78);backdrop-filter:blur(8px);display:grid;place-items:center;padding:16px;z-index:60}
+    .modal-card{width:min(100%,430px);background:#131929;border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:11px}
 
-    @media(max-width:820px){
+    @media(max-width:860px){
       .app{grid-template-columns:1fr}
-      aside{border-right:0;border-bottom:1px solid var(--line);max-height:220px}
-      #messages{max-height:calc(100dvh - 430px)}
+      #drawerBtn{display:inline-flex;align-items:center;gap:4px}
+      aside{
+        position:fixed;top:0;left:0;bottom:0;width:min(84vw,320px);
+        transform:translateX(-100%);transition:transform .22s ease;
+        box-shadow:20px 0 60px rgba(0,0,0,.55);
+      }
+      aside.open{transform:translateX(0)}
+      .chat-area{padding:0 12px}
+      .msg{max-width:86%;font-size:13.5px}
     }
   </style>
 </head>
@@ -117,7 +133,9 @@
   </section>
 
   <div id="appScreen" class="app hidden">
-    <aside>
+    <div id="drawerBackdrop" class="drawer-backdrop"></div>
+
+    <aside id="sidebar">
       <div class="me-box">
         <div>
           <strong id="myNameDisplay">Kullanıcı</strong>
@@ -125,20 +143,21 @@
         </div>
         <button id="logoutBtn" class="btn-ghost" type="button">Çıkış</button>
       </div>
-
       <div class="row">
         <button id="openCreateRoomBtn" class="btn-primary" style="flex:1" type="button">+ Oda / Grup</button>
         <button id="openJoinRoomBtn" class="btn-ghost" type="button">ID ile Katıl</button>
       </div>
-
       <div class="room-list" id="roomList"></div>
     </aside>
 
     <div class="chat-area">
       <header>
-        <div>
-          <strong id="activeRoomName">Oda seç</strong>
-          <div class="status-dot" id="roomSubtitle">Hazır</div>
+        <div class="header-left">
+          <button id="drawerBtn" class="btn-ghost" type="button">☰ Odalar</button>
+          <div>
+            <strong id="activeRoomName">Oda seç</strong>
+            <div class="status-dot" id="roomSubtitle">Hazır</div>
+          </div>
         </div>
         <div class="row">
           <button id="enablePushBtn" class="btn-ghost" type="button">Bildirim</button>
@@ -155,11 +174,7 @@
 
       <main>
         <div id="announcementBox" class="banner hidden"></div>
-
-        <section id="tab-chat" class="panel active">
-          <div id="messages"></div>
-        </section>
-
+        <section id="tab-chat" class="panel active"><div id="messages"></div></section>
         <section id="tab-poll" class="panel">
           <strong>Yeni Anket</strong>
           <input id="pollQuestion" placeholder="Soru..." />
@@ -167,7 +182,6 @@
           <button id="createPollBtn" class="btn-primary" type="button">Anketi Paylaş</button>
           <div id="pollList"></div>
         </section>
-
         <section id="tab-calendar" class="panel">
           <strong>Ortak Takvim</strong>
           <input id="eventTitle" placeholder="Plan başlığı" />
@@ -175,32 +189,35 @@
           <button id="addEventBtn" class="btn-primary" type="button">Ekle</button>
           <div id="eventList"></div>
         </section>
-
         <section id="tab-settings" class="panel">
           <strong>Oda / Grup ID</strong>
           <div class="row">
             <input id="roomIdDisplay" readonly placeholder="Oda seçilmedi" />
             <button id="copyRoomIdBtn" class="btn-ghost" type="button">Kopyala</button>
           </div>
-
-          <strong style="margin-top:8px">Adı Değiştir</strong>
-          <input id="renameRoomInput" placeholder="Yeni oda / grup adı" />
-          <button id="renameRoomBtn" class="btn-primary" type="button">Adı Değiştir</button>
-
-          <strong style="margin-top:8px">Sabit Duyuru</strong>
-          <input id="announceInput" placeholder="Duyuru metni" />
-          <button id="saveAnnounceBtn" class="btn-primary" type="button">Duyuruyu Kaydet</button>
-
-          <strong style="margin-top:8px">Sohbet Kilidi (PIN)</strong>
+          <strong>Adı Değiştir</strong>
           <div class="row">
-            <input id="pinInput" type="password" maxlength="8" placeholder="Yeni PIN (boş bırakıp kaydet = kaldır)" />
+            <input id="renameRoomInput" placeholder="Yeni oda / grup adı" />
+            <button id="renameRoomBtn" class="btn-primary" type="button">Kaydet</button>
+          </div>
+          <strong>Sabit Duyuru</strong>
+          <div class="row">
+            <input id="announceInput" placeholder="Duyuru metni" />
+            <button id="saveAnnounceBtn" class="btn-primary" type="button">Güncelle</button>
+          </div>
+          <strong>Sohbet Kilidi (PIN)</strong>
+          <div class="row">
+            <input id="pinInput" type="password" maxlength="8" placeholder="Yeni PIN (boş = kaldır)" />
             <button id="savePinBtn" class="btn-ghost" type="button">PIN Kaydet</button>
           </div>
-
-          <strong style="margin-top:8px">Üye Ekle (E-posta ile)</strong>
+          <strong>Üye Ekle (E-posta ile)</strong>
           <div class="row">
             <input id="inviteEmailInput" placeholder="arkadas@mail.com" />
             <button id="inviteBtn" class="btn-ghost" type="button">Ekle</button>
+          </div>
+          <div class="row" style="margin-top:6px;flex-wrap:wrap">
+            <button id="leaveRoomBtn" class="btn-ghost" type="button">Odadan Ayrıl</button>
+            <button id="deleteRoomBtn" class="btn-danger" type="button">Odayı Kalıcı Sil</button>
           </div>
         </section>
       </main>
@@ -260,12 +277,12 @@
       signOut, onAuthStateChanged, updateProfile
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getDatabase, ref, push, set, get, onValue, update, onDisconnect
+      getDatabase, ref, push, set, get, onValue, update, remove, onDisconnect
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const CONFIG = {
       vapidPublicKey: "BURAYA_VAPID_PUBLIC_KEY",
-      pushEndpoint: "",
+      pushEndpoint: "https://SENIN-PUSH-SUNUCUN/send-push",
       firebase: {
         apiKey: "AIzaSyCubMi9vmTI14h6H-N__YUzeuMZ9VDl4rQ",
         authDomain: "wpcakma.firebaseapp.com",
@@ -282,15 +299,13 @@
     const auth = getAuth(app);
     const db = getDatabase(app);
 
-    let me = null;
-    let isRegister = false;
-    let roomsCache = {};
-    let presenceCache = {};
-    let activeRoomId = null;
-    let unlockedRooms = new Set();
-    let roomUnsubs = [];
-
+    let me = null, isRegister = false, roomsCache = {}, presenceCache = {};
+    let activeRoomId = null, unlockedRooms = new Set(), roomUnsubs = [];
     const $ = (id) => document.getElementById(id);
+
+    const setDrawer = (o) => { $("sidebar").classList.toggle("open", o); $("drawerBackdrop").classList.toggle("open", o); };
+    $("drawerBtn").onclick = () => setDrawer(true);
+    $("drawerBackdrop").onclick = () => setDrawer(false);
 
     $("toggleAuthModeBtn").onclick = () => {
       isRegister = !isRegister;
@@ -302,46 +317,27 @@
     };
 
     $("authSubmitBtn").onclick = async () => {
-      const email = $("authEmail").value.trim();
-      const pass = $("authPass").value;
-      const name = $("authName").value.trim();
+      const email = $("authEmail").value.trim(), pass = $("authPass").value, name = $("authName").value.trim();
       $("authError").textContent = "";
       try {
         if (isRegister) {
           const cred = await createUserWithEmailAndPassword(auth, email, pass);
           await updateProfile(cred.user, { displayName: name || email.split("@")[0] });
-          await set(ref(db, `users/${cred.user.uid}`), {
-            uid: cred.user.uid,
-            name: name || email.split("@")[0],
-            email: email.toLowerCase()
-          });
+          await set(ref(db, `users/${cred.user.uid}`), { uid: cred.user.uid, name: name || email.split("@")[0], email: email.toLowerCase() });
         } else {
           const cred = await signInWithEmailAndPassword(auth, email, pass);
-          await update(ref(db, `users/${cred.user.uid}`), {
-            uid: cred.user.uid,
-            name: cred.user.displayName || email.split("@")[0],
-            email: email.toLowerCase()
-          });
+          await update(ref(db, `users/${cred.user.uid}`), { uid: cred.user.uid, name: cred.user.displayName || email.split("@")[0], email: email.toLowerCase() });
         }
-      } catch (err) {
-        $("authError").textContent = err.message;
-      }
+      } catch (e) { $("authError").textContent = e.message; }
     };
 
     $("logoutBtn").onclick = () => signOut(auth);
 
     onAuthStateChanged(auth, (user) => {
-      clearRoomSubs();
-      if (!user) {
-        me = null;
-        activeRoomId = null;
-        $("authScreen").classList.remove("hidden");
-        $("appScreen").classList.add("hidden");
-        return;
-      }
+      clearRoomSubs(); setDrawer(false);
+      if (!user) { me = null; activeRoomId = null; $("authScreen").classList.remove("hidden"); $("appScreen").classList.add("hidden"); return; }
       me = user;
-      $("authScreen").classList.add("hidden");
-      $("appScreen").classList.remove("hidden");
+      $("authScreen").classList.add("hidden"); $("appScreen").classList.remove("hidden");
       $("myNameDisplay").textContent = user.displayName || user.email.split("@")[0];
       $("myEmailDisplay").textContent = user.email;
 
@@ -349,297 +345,189 @@
       set(presRef, { online: true, lastSeen: Date.now() });
       onDisconnect(presRef).set({ online: false, lastSeen: Date.now() });
 
-      onValue(ref(db, "users"), (snap) => {
-        presenceCache = snap.val() || {};
-        updateRoomSubtitle();
-      });
-
-      onValue(ref(db, `userRooms/${user.uid}`), async (snap) => {
-        const ids = Object.keys(snap.val() || {});
+      onValue(ref(db, "users"), (s) => { presenceCache = s.val() || {}; updateRoomSubtitle(); });
+      onValue(ref(db, `userRooms/${user.uid}`), async (s) => {
+        const ids = Object.keys(s.val() || {});
         roomsCache = {};
-        await Promise.all(ids.map(async (id) => {
-          const rSnap = await get(ref(db, `rooms/${id}`));
-          if (rSnap.exists()) roomsCache[id] = rSnap.val();
-        }));
+        await Promise.all(ids.map(async (id) => { const r = await get(ref(db, `rooms/${id}`)); if (r.exists()) roomsCache[id] = r.val(); }));
         renderRoomList();
-        if (!activeRoomId && ids.length) selectRoom(ids[0]);
+        const urlRoom = new URLSearchParams(location.search).get("room");
+        if (!ids.length) { activeRoomId = null; clearRoomSubs(); $("activeRoomName").textContent = "Oda yok"; $("roomIdDisplay").value = ""; $("messages").innerHTML = ""; }
+        else if (urlRoom && roomsCache[urlRoom]) selectRoom(urlRoom);
+        else if (!activeRoomId || !roomsCache[activeRoomId]) selectRoom(ids[0]);
       });
     });
 
     function updateRoomSubtitle() {
       if (!activeRoomId || !roomsCache[activeRoomId]) return;
-      const data = roomsCache[activeRoomId];
-      const memberIds = Object.keys(data.members || {});
-      const onlineCount = memberIds.filter((uid) => presenceCache[uid]?.presence?.online).length;
-      $("roomSubtitle").textContent = `${data.type === "group" ? "Grup" : "Özel Oda"} • ${memberIds.length} üye • ${onlineCount} çevrimiçi`;
+      const d = roomsCache[activeRoomId], ids = Object.keys(d.members || {});
+      const online = ids.filter((u) => presenceCache[u]?.presence?.online).length;
+      $("roomSubtitle").textContent = `${d.type === "group" ? "Grup" : "Özel"} • ${ids.length} üye • ${online} çevrimiçi`;
     }
 
     function renderRoomList() {
-      const box = $("roomList");
-      box.innerHTML = "";
+      const box = $("roomList"); box.innerHTML = "";
       Object.entries(roomsCache).forEach(([id, r]) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
+        const btn = document.createElement("button"); btn.type = "button";
         btn.className = `room-item ${id === activeRoomId ? "active" : ""}`;
-        const lockIcon = r.pinHash ? "🔒 " : "";
-        const typeLabel = r.type === "group" ? "Grup" : "Özel";
-        btn.innerHTML = `
-          <strong>${lockIcon}${esc(r.name || "İsimsiz Oda")}</strong>
-          <div class="room-meta"><span>${typeLabel}</span><span>${Object.keys(r.members || {}).length} üye</span></div>
-        `;
-        btn.onclick = () => selectRoom(id);
+        btn.innerHTML = `<strong>${r.pinHash ? "🔒 " : ""}${esc(r.name || "İsimsiz Oda")}</strong><div class="room-meta"><span>${r.type === "group" ? "Grup" : "Özel"}</span><span>${Object.keys(r.members || {}).length} üye</span></div>`;
+        btn.onclick = () => { setDrawer(false); selectRoom(id); };
         box.appendChild(btn);
       });
     }
 
     function selectRoom(roomId) {
-      const room = roomsCache[roomId];
-      if (!room) return;
-
+      const room = roomsCache[roomId]; if (!room) return;
       if (room.pinHash && !unlockedRooms.has(roomId)) {
-        $("unlockPinInput").value = "";
-        $("lockModal").dataset.pendingRoom = roomId;
-        $("lockModal").classList.remove("hidden");
-        return;
+        $("unlockPinInput").value = ""; $("lockModal").dataset.pendingRoom = roomId; $("lockModal").classList.remove("hidden"); return;
       }
-
-      activeRoomId = roomId;
-      renderRoomList();
-      clearRoomSubs();
-
-      $("activeRoomName").textContent = room.name || "Oda";
-      $("roomIdDisplay").value = roomId;
-      $("renameRoomInput").value = room.name || "";
-      $("announceInput").value = room.announcement || "";
-      $("pinInput").value = "";
+      activeRoomId = roomId; renderRoomList(); clearRoomSubs();
+      $("activeRoomName").textContent = room.name || "Oda"; $("roomIdDisplay").value = roomId;
+      $("renameRoomInput").value = room.name || ""; $("announceInput").value = room.announcement || ""; $("pinInput").value = "";
+      $("deleteRoomBtn").classList.toggle("hidden", room.ownerUid !== me.uid);
       updateRoomSubtitle();
 
-      const subRoom = onValue(ref(db, `rooms/${roomId}`), (snap) => {
-        const data = snap.val();
-        if (!data) return;
-        roomsCache[roomId] = data;
-        $("activeRoomName").textContent = data.name || "Oda";
-        $("roomIdDisplay").value = roomId;
-        const ann = data.announcement || "";
-        $("announcementBox").textContent = ann ? `Duyuru: ${ann}` : "";
-        $("announcementBox").classList.toggle("hidden", !ann);
-        updateRoomSubtitle();
-      });
-
-      const subChat = onValue(ref(db, `rooms/${roomId}/messages`), (snap) => {
-        const msgs = snap.val() || {};
-        const box = $("messages");
-        box.innerHTML = "";
-        Object.entries(msgs).forEach(([id, m]) => {
-          const isMe = m.senderUid === me.uid;
-          const el = document.createElement("div");
-          el.className = `msg ${isMe ? "me" : ""}`;
-          const imgHtml = m.image ? `<img src="${m.image}" alt="fotoğraf" onclick="window.open(this.src,'_blank')" />` : "";
-          const counts = m.reactions || {};
-          el.innerHTML = `
-            ${!isMe ? `<div class="msg-author">${esc(m.senderName || "Üye")}</div>` : ""}
-            ${m.text ? `<div>${esc(m.text)}</div>` : ""}
-            ${imgHtml}
-            <div class="reactions">
-              ${["❤️","😂","👍","😮"].map((emo) => `<button type="button" data-emo="${emo}">${emo} ${counts[emo] || 0}</button>`).join("")}
-            </div>
-          `;
-          el.querySelectorAll(".reactions button").forEach((b) => {
-            b.onclick = () => {
-              const cur = counts[b.dataset.emo] || 0;
-              update(ref(db, `rooms/${roomId}/messages/${id}/reactions`), { [b.dataset.emo]: cur + 1 });
-            };
+      roomUnsubs.push(
+        onValue(ref(db, `rooms/${roomId}`), (s) => {
+          const d = s.val(); if (!d) return;
+          roomsCache[roomId] = d; $("activeRoomName").textContent = d.name || "Oda";
+          $("deleteRoomBtn").classList.toggle("hidden", d.ownerUid !== me.uid);
+          const ann = d.announcement || ""; $("announcementBox").textContent = ann ? `Duyuru: ${ann}` : ""; $("announcementBox").classList.toggle("hidden", !ann);
+          updateRoomSubtitle();
+        }),
+        onValue(ref(db, `rooms/${roomId}/messages`), (s) => {
+          const msgs = s.val() || {}, box = $("messages"); box.innerHTML = "";
+          Object.entries(msgs).forEach(([id, m]) => {
+            const isMe = m.senderUid === me.uid, el = document.createElement("div");
+            el.className = `msg ${isMe ? "me" : ""}`;
+            const counts = m.reactions || {};
+            el.innerHTML = `${!isMe ? `<div class="msg-author">${esc(m.senderName || "Üye")}</div>` : ""}${m.text ? `<div>${esc(m.text)}</div>` : ""}${m.image ? `<img src="${m.image}" onclick="window.open(this.src,'_blank')" />` : ""}<div class="reactions">${["❤️","😂","👍","😮"].map((e) => `<button type="button" data-e="${e}">${e} ${counts[e] || 0}</button>`).join("")}</div>`;
+            el.querySelectorAll(".reactions button").forEach((b) => { b.onclick = () => update(ref(db, `rooms/${roomId}/messages/${id}/reactions`), { [b.dataset.e]: (counts[b.dataset.e] || 0) + 1 }); });
+            box.appendChild(el);
           });
-          box.appendChild(el);
-        });
-        box.scrollTop = box.scrollHeight;
-      });
-
-      const subPolls = onValue(ref(db, `rooms/${roomId}/polls`), (snap) => {
-        const polls = snap.val() || {};
-        const list = $("pollList");
-        list.innerHTML = "";
-        Object.entries(polls).forEach(([id, p]) => {
-          const wrap = document.createElement("div");
-          wrap.style.cssText = "padding:12px;border:1px solid var(--line);border-radius:14px;margin-top:8px";
-          wrap.innerHTML = `<strong>${esc(p.question)}</strong>`;
-          (p.options || []).forEach((opt, i) => {
-            const votes = (p.votes && p.votes[i]) || 0;
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "btn-ghost";
-            btn.style.cssText = "display:block;width:100%;text-align:left;margin-top:6px";
-            btn.textContent = `${opt} (${votes})`;
-            btn.onclick = () => update(ref(db, `rooms/${roomId}/polls/${id}/votes`), { [i]: votes + 1 });
-            wrap.appendChild(btn);
+          box.scrollTop = box.scrollHeight;
+        }),
+        onValue(ref(db, `rooms/${roomId}/polls`), (s) => {
+          const polls = s.val() || {}, list = $("pollList"); list.innerHTML = "";
+          Object.entries(polls).forEach(([id, p]) => {
+            const w = document.createElement("div"); w.style.cssText = "padding:12px;border:1px solid var(--line);border-radius:14px;margin-top:8px";
+            w.innerHTML = `<strong>${esc(p.question)}</strong>`;
+            (p.options || []).forEach((opt, i) => {
+              const v = (p.votes && p.votes[i]) || 0, b = document.createElement("button");
+              b.type = "button"; b.className = "btn-ghost"; b.style.cssText = "display:block;width:100%;text-align:left;margin-top:6px";
+              b.textContent = `${opt} (${v})`; b.onclick = () => update(ref(db, `rooms/${roomId}/polls/${id}/votes`), { [i]: v + 1 });
+              w.appendChild(b);
+            });
+            list.appendChild(w);
           });
-          list.appendChild(wrap);
-        });
-      });
-
-      const subCal = onValue(ref(db, `rooms/${roomId}/calendar`), (snap) => {
-        const items = snap.val() || {};
-        $("eventList").innerHTML = Object.values(items)
-          .map((ev) => `<div style="padding:10px;border:1px solid var(--line);border-radius:12px;margin-top:6px">• ${esc(ev.date)} — ${esc(ev.title)}</div>`)
-          .join("");
-      });
-
-      roomUnsubs.push(subRoom, subChat, subPolls, subCal);
+        }),
+        onValue(ref(db, `rooms/${roomId}/calendar`), (s) => {
+          $("eventList").innerHTML = Object.values(s.val() || {}).map((ev) => `<div style="padding:10px;border:1px solid var(--line);border-radius:12px;margin-top:6px">• ${esc(ev.date)} — ${esc(ev.title)}</div>`).join("");
+        })
+      );
     }
 
-    function clearRoomSubs() {
-      roomUnsubs.forEach((fn) => typeof fn === "function" && fn());
-      roomUnsubs = [];
-    }
+    function clearRoomSubs() { roomUnsubs.forEach((f) => f && f()); roomUnsubs = []; }
 
     $("openCreateRoomBtn").onclick = () => $("createRoomModal").classList.remove("hidden");
-    document.querySelectorAll(".close-create-modal").forEach((b) => {
-      b.onclick = () => $("createRoomModal").classList.add("hidden");
-    });
-
+    document.querySelectorAll(".close-create-modal").forEach((b) => { b.onclick = () => $("createRoomModal").classList.add("hidden"); });
     $("createRoomConfirmBtn").onclick = async () => {
-      const name = $("newRoomName").value.trim() || "Yeni Oda";
-      const type = $("roomTypeSelect").value;
-      const pin = $("newRoomPin").value.trim();
-      const newRef = push(ref(db, "rooms"));
-      const roomId = newRef.key;
-      await set(newRef, {
-        name, type,
-        ownerUid: me.uid,
-        pinHash: pin ? await hashPin(pin) : "",
-        members: { [me.uid]: true },
-        createdAt: Date.now()
-      });
-      await set(ref(db, `userRooms/${me.uid}/${roomId}`), true);
-      $("createRoomModal").classList.add("hidden");
-      $("newRoomName").value = "";
-      $("newRoomPin").value = "";
-      unlockedRooms.add(roomId);
-      selectRoom(roomId);
+      const name = $("newRoomName").value.trim() || "Yeni Oda", type = $("roomTypeSelect").value, pin = $("newRoomPin").value.trim();
+      const r = push(ref(db, "rooms"));
+      await set(r, { name, type, ownerUid: me.uid, pinHash: pin ? await hashPin(pin) : "", members: { [me.uid]: true }, createdAt: Date.now() });
+      await set(ref(db, `userRooms/${me.uid}/${r.key}`), true);
+      $("createRoomModal").classList.add("hidden"); $("newRoomName").value = ""; $("newRoomPin").value = "";
+      unlockedRooms.add(r.key); setDrawer(false); selectRoom(r.key);
     };
 
-    $("openJoinRoomBtn").onclick = () => {
-      $("joinRoomIdInput").value = "";
-      $("joinRoomModal").classList.remove("hidden");
-    };
-    document.querySelectorAll(".close-join-modal").forEach((b) => {
-      b.onclick = () => $("joinRoomModal").classList.add("hidden");
-    });
+    $("openJoinRoomBtn").onclick = () => { $("joinRoomIdInput").value = ""; $("joinRoomModal").classList.remove("hidden"); };
+    document.querySelectorAll(".close-join-modal").forEach((b) => { b.onclick = () => $("joinRoomModal").classList.add("hidden"); });
     $("joinRoomConfirmBtn").onclick = async () => {
-      const roomId = $("joinRoomIdInput").value.trim();
-      if (!roomId) return;
-      const snap = await get(ref(db, `rooms/${roomId}`));
-      if (!snap.exists()) return alert("Oda bulunamadı.");
-      await set(ref(db, `rooms/${roomId}/members/${me.uid}`), true);
-      await set(ref(db, `userRooms/${me.uid}/${roomId}`), true);
-      roomsCache[roomId] = snap.val();
-      $("joinRoomModal").classList.add("hidden");
-      renderRoomList();
-      selectRoom(roomId);
+      const id = $("joinRoomIdInput").value.trim(); if (!id) return;
+      const s = await get(ref(db, `rooms/${id}`)); if (!s.exists()) return alert("Oda bulunamadı.");
+      await set(ref(db, `rooms/${id}/members/${me.uid}`), true); await set(ref(db, `userRooms/${me.uid}/${id}`), true);
+      roomsCache[id] = s.val(); $("joinRoomModal").classList.add("hidden"); setDrawer(false); renderRoomList(); selectRoom(id);
     };
 
-    $("copyRoomIdBtn").onclick = async () => {
-      if (!activeRoomId) return;
-      try {
-        await navigator.clipboard.writeText(activeRoomId);
-        alert("Oda ID kopyalandı: " + activeRoomId);
-      } catch {
-        prompt("Bu ID'yi kopyala:", activeRoomId);
-      }
-    };
-
+    $("copyRoomIdBtn").onclick = async () => { if (activeRoomId) { try { await navigator.clipboard.writeText(activeRoomId); alert("Kopyalandı."); } catch { prompt("ID:", activeRoomId); } } };
     $("inviteBtn").onclick = async () => {
       if (!activeRoomId) return;
-      const email = $("inviteEmailInput").value.trim().toLowerCase();
-      if (!email) return;
-      const snap = await get(ref(db, "users"));
-      const users = snap.val() || {};
+      const email = $("inviteEmailInput").value.trim().toLowerCase(); if (!email) return;
+      const users = (await get(ref(db, "users"))).val() || {};
       const found = Object.values(users).find((u) => (u.email || "").toLowerCase() === email);
-      if (!found) return alert("Bu e-posta ile kayıtlı kullanıcı bulunamadı.");
-      await set(ref(db, `rooms/${activeRoomId}/members/${found.uid}`), true);
-      await set(ref(db, `userRooms/${found.uid}/${activeRoomId}`), true);
-      $("inviteEmailInput").value = "";
-      alert("Üye eklendi.");
+      if (!found) return alert("Kullanıcı bulunamadı.");
+      await set(ref(db, `rooms/${activeRoomId}/members/${found.uid}`), true); await set(ref(db, `userRooms/${found.uid}/${activeRoomId}`), true);
+      $("inviteEmailInput").value = ""; alert("Üye eklendi.");
     };
-
-    $("renameRoomBtn").onclick = () => {
-      if (!activeRoomId) return;
-      const name = $("renameRoomInput").value.trim();
-      if (name) update(ref(db, `rooms/${activeRoomId}`), { name });
-    };
-    $("saveAnnounceBtn").onclick = () => {
-      if (!activeRoomId) return;
-      update(ref(db, `rooms/${activeRoomId}`), { announcement: $("announceInput").value.trim() });
-    };
+    $("renameRoomBtn").onclick = () => { if (activeRoomId && $("renameRoomInput").value.trim()) update(ref(db, `rooms/${activeRoomId}`), { name: $("renameRoomInput").value.trim() }); };
+    $("saveAnnounceBtn").onclick = () => { if (activeRoomId) update(ref(db, `rooms/${activeRoomId}`), { announcement: $("announceInput").value.trim() }); };
     $("savePinBtn").onclick = async () => {
       if (!activeRoomId) return;
       const pin = $("pinInput").value.trim();
       await update(ref(db, `rooms/${activeRoomId}`), { pinHash: pin ? await hashPin(pin) : "" });
-      unlockedRooms.add(activeRoomId);
-      alert(pin ? "Sohbet PIN kilidi kaydedildi." : "PIN kilidi kaldırıldı.");
+      unlockedRooms.add(activeRoomId); alert(pin ? "PIN kaydedildi." : "PIN kaldırıldı.");
     };
-    $("lockNowBtn").onclick = () => {
-      if (!activeRoomId) return;
-      unlockedRooms.delete(activeRoomId);
-      selectRoom(activeRoomId);
+
+    $("leaveRoomBtn").onclick = async () => {
+      if (!activeRoomId || !confirm("Odadan ayrılmak istiyor musun?")) return;
+      const id = activeRoomId;
+      await remove(ref(db, `rooms/${id}/members/${me.uid}`)); await remove(ref(db, `userRooms/${me.uid}/${id}`));
+      delete roomsCache[id]; activeRoomId = null; clearRoomSubs(); renderRoomList();
+      const next = Object.keys(roomsCache)[0]; if (next) selectRoom(next);
     };
+
+    $("deleteRoomBtn").onclick = async () => {
+      const room = roomsCache[activeRoomId];
+      if (!activeRoomId || !room || room.ownerUid !== me.uid || !confirm("Oda kalıcı olarak silinsin mi?")) return;
+      const id = activeRoomId;
+      await Promise.all(Object.keys(room.members || {}).map((u) => remove(ref(db, `userRooms/${u}/${id}`))));
+      await remove(ref(db, `rooms/${id}`));
+      delete roomsCache[id]; activeRoomId = null; clearRoomSubs(); renderRoomList();
+      const next = Object.keys(roomsCache)[0]; if (next) selectRoom(next);
+    };
+
+    $("lockNowBtn").onclick = () => { if (activeRoomId) { unlockedRooms.delete(activeRoomId); selectRoom(activeRoomId); } };
     $("unlockConfirmBtn").onclick = async () => {
-      const roomId = $("lockModal").dataset.pendingRoom;
-      const room = roomsCache[roomId];
-      const entered = await hashPin($("unlockPinInput").value.trim());
-      if (room && entered === room.pinHash) {
-        unlockedRooms.add(roomId);
-        $("lockModal").classList.add("hidden");
-        selectRoom(roomId);
-      } else {
-        alert("PIN yanlış.");
-      }
+      const id = $("lockModal").dataset.pendingRoom;
+      if (roomsCache[id] && await hashPin($("unlockPinInput").value.trim()) === roomsCache[id].pinHash) {
+        unlockedRooms.add(id); $("lockModal").classList.add("hidden"); selectRoom(id);
+      } else alert("PIN yanlış.");
     };
     $("unlockCancelBtn").onclick = () => $("lockModal").classList.add("hidden");
 
     async function sendMessage(imageData = "") {
       if (!activeRoomId || !me) return;
-      const input = $("msgInput");
-      const text = input.value.trim();
-      if (!text && !imageData) return;
-      await push(ref(db, `rooms/${activeRoomId}/messages`), {
-        senderUid: me.uid,
-        senderName: me.displayName || me.email.split("@")[0],
-        text,
-        image: imageData,
-        createdAt: Date.now(),
-        reactions: {}
-      });
-      input.value = "";
+      const text = $("msgInput").value.trim(); if (!text && !imageData) return;
+      const senderName = me.displayName || me.email.split("@")[0];
+      await push(ref(db, `rooms/${activeRoomId}/messages`), { senderUid: me.uid, senderName, text, image: imageData, createdAt: Date.now(), reactions: {} });
+      $("msgInput").value = "";
+
+      if (CONFIG.pushEndpoint.startsWith("https://") && !CONFIG.pushEndpoint.includes("SENIN-PUSH-SUNUCUN")) {
+        const room = roomsCache[activeRoomId];
+        const targetUids = Object.keys(room?.members || {}).filter((u) => u !== me.uid);
+        fetch(CONFIG.pushEndpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ roomId: activeRoomId, targetUids, title: room?.name || senderName, body: text || "📷 Fotoğraf gönderdi" })
+        }).catch(() => {});
+      }
     }
     $("sendBtn").onclick = () => sendMessage();
     $("msgInput").addEventListener("keydown", (e) => e.key === "Enter" && sendMessage());
-
     $("photoBtn").onclick = () => $("photoInput").click();
-    $("photoInput").onchange = async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const compressed = await compressImage(file, 900, 0.72);
-      await sendMessage(compressed);
-      e.target.value = "";
-    };
+    $("photoInput").onchange = async (e) => { const f = e.target.files?.[0]; if (f) { await sendMessage(await compressImage(f, 900, 0.72)); e.target.value = ""; } };
 
     $("createPollBtn").onclick = () => {
       if (!activeRoomId) return;
-      const question = $("pollQuestion").value.trim();
-      const options = $("pollOptions").value.split(",").map((s) => s.trim()).filter(Boolean);
-      if (!question || options.length < 2) return;
-      push(ref(db, `rooms/${activeRoomId}/polls`), { question, options, votes: {} });
-      $("pollQuestion").value = "";
-      $("pollOptions").value = "";
+      const q = $("pollQuestion").value.trim(), opts = $("pollOptions").value.split(",").map((s) => s.trim()).filter(Boolean);
+      if (!q || opts.length < 2) return;
+      push(ref(db, `rooms/${activeRoomId}/polls`), { question: q, options: opts, votes: {} });
+      $("pollQuestion").value = ""; $("pollOptions").value = "";
     };
     $("addEventBtn").onclick = () => {
       if (!activeRoomId) return;
-      const title = $("eventTitle").value.trim();
-      const date = $("eventDate").value;
-      if (!title || !date) return;
-      push(ref(db, `rooms/${activeRoomId}/calendar`), { title, date });
-      $("eventTitle").value = "";
+      const t = $("eventTitle").value.trim(), d = $("eventDate").value;
+      if (t && d) { push(ref(db, `rooms/${activeRoomId}/calendar`), { title: t, date: d }); $("eventTitle").value = ""; }
     };
 
     document.querySelectorAll("nav button").forEach((btn) => {
@@ -652,14 +540,14 @@
     });
 
     $("enablePushBtn").onclick = async () => {
-      if (!("serviceWorker" in navigator) || !("PushManager" in window)) return alert("Bu tarayıcı Web Push desteklemiyor.");
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      if (isIos && !isStandalone) return alert("iPhone'da bildirim için önce Paylaş > Ana Ekrana Ekle yapıp simgeden aç.");
+      if (!("serviceWorker" in navigator) || !("PushManager" in window)) return alert("Bu mod Web Push desteklemiyor.");
       const perm = await Notification.requestPermission();
       if (perm !== "granted") return;
       const reg = await navigator.serviceWorker.register("/sw.js");
-      const sub = await reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(CONFIG.vapidPublicKey)
-      });
+      const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(CONFIG.vapidPublicKey) });
       await set(ref(db, `users/${me.uid}/pushSub`), JSON.parse(JSON.stringify(sub)));
       alert("Bildirimler aktif.");
     };
@@ -668,32 +556,24 @@
       const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pin));
       return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
     }
-
     function compressImage(file, maxSide, quality) {
-      return new Promise((resolve) => {
-        const img = new Image();
-        const reader = new FileReader();
-        reader.onload = () => { img.src = reader.result; };
+      return new Promise((res) => {
+        const img = new Image(), r = new FileReader();
+        r.onload = () => (img.src = r.result);
         img.onload = () => {
-          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-          const canvas = document.createElement("canvas");
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-          resolve(canvas.toDataURL("image/jpeg", quality));
+          const s = Math.min(1, maxSide / Math.max(img.width, img.height));
+          const c = document.createElement("canvas"); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); res(c.toDataURL("image/jpeg", quality));
         };
-        reader.readAsDataURL(file);
+        r.readAsDataURL(file);
       });
     }
-
-    function urlBase64ToUint8Array(base64) {
-      const pad = "=".repeat((4 - (base64.length % 4)) % 4);
-      const raw = atob((base64 + pad).replace(/-/g, "+").replace(/_/g, "/"));
+    function urlBase64ToUint8Array(b64) {
+      const pad = "=".repeat((4 - (b64.length % 4)) % 4);
+      const raw = atob((b64 + pad).replace(/-/g, "+").replace(/_/g, "/"));
       return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
     }
-    function esc(s) {
-      return String(s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-    }
+    function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
   </script>
 </body>
 </html>
