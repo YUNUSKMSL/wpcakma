@@ -1,0 +1,8 @@
+{
+  "name": "Bizim Oda",
+  "short_name": "Bizim Oda",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a"
+}

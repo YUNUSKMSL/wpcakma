@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>Bizim Oda</title>
+  <style>
+    :root{
+      color-scheme:dark;
+      --bg:#090b14;--surface:#111522;--surface-2:#171d2d;--surface-3:#20283a;
+      --line:rgba(255,255,255,.085);--text:#f4f6ff;--muted:#929bb2;
+      --accent:#8b7cff;--accent-2:#5b8cff;--cyan:#55d6d0;
+      --shadow:0 24px 70px rgba(0,0,0,.38);--radius:22px;
+    }
+    *{box-sizing:border-box;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+    html{background:var(--bg)}
+    body{
+      margin:0;min-height:100dvh;color:var(--text);
+      background:
+        radial-gradient(ellipse at 12% 0%,rgba(105,91,255,.18),transparent 34rem),
+        radial-gradient(ellipse at 90% 12%,rgba(55,177,201,.11),transparent 28rem),
+        linear-gradient(145deg,#090b14 0%,#0d1120 55%,#0a0d17 100%);
+      display:flex;flex-direction:column;align-items:center;
+    }
+    button{border:0;cursor:pointer;color:inherit;font-weight:650;transition:transform .16s ease,filter .16s ease,background .16s ease}
+    button:active{transform:scale(.97)}
+    .app-shell{width:min(100%,1040px);min-height:100dvh;display:flex;flex-direction:column;padding:0 26px}
+    header{
+      min-height:88px;display:flex;align-items:center;justify-content:space-between;gap:16px;
+      border-bottom:1px solid var(--line);position:relative;z-index:2;
+    }
+    .brand{display:flex;align-items:center;gap:13px}
+    .brand-mark{width:42px;height:42px;border-radius:15px;display:grid;place-items:center;
+      background:linear-gradient(145deg,#9a8cff,#5b8cff);box-shadow:0 8px 28px rgba(112,103,255,.3);
+      font-size:20px;font-weight:800;color:white}
+    #roomTitle{display:block;font-size:17px;letter-spacing:-.4px}
+    #presenceText{display:flex;align-items:center;gap:7px;margin-top:4px;font-size:12px;color:var(--muted)}
+    #presenceText::before{content:"";width:7px;height:7px;border-radius:50%;background:#f0b45e;box-shadow:0 0 10px #f0b45e}
+    #presenceText.online::before{background:#22c55e;box-shadow:0 0 10px rgba(34,197,94,.8)}
+    .header-actions{display:flex;align-items:center;gap:10px}
+    #enablePushBtn{padding:10px 15px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.055);font-size:12px}
+    #enablePushBtn:hover{background:rgba(255,255,255,.1)}
+    .welcome{padding:27px 0 17px}
+    .eyebrow{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#a99fff;font-weight:750}
+    .welcome h1{font-size:clamp(24px,4vw,34px);letter-spacing:-1.2px;margin:8px 0 6px}
+    .welcome p{margin:0;color:var(--muted);font-size:14px}
+    nav{
+      display:flex;gap:7px;padding:6px;width:max-content;max-width:100%;overflow-x:auto;
+      border:1px solid var(--line);background:rgba(255,255,255,.035);border-radius:15px;
+    }
+    nav button{white-space:nowrap;padding:10px 17px;border-radius:10px;background:transparent;color:var(--muted);font-size:13px}
+    nav button.ghost{background:transparent;color:var(--muted);box-shadow:none}
+    nav button:not(.ghost){background:linear-gradient(135deg,var(--accent),var(--accent-2));color:white;box-shadow:0 5px 18px rgba(103,111,255,.28)}
+    main{flex:1;min-height:360px;padding:20px 0 24px;display:flex;flex-direction:column;gap:14px}
+    .banner{padding:13px 16px;border:1px solid rgba(139,124,255,.25);border-radius:14px;background:rgba(139,124,255,.09);color:#dcd7ff;font-size:13px}
+    .panel{display:none;flex-direction:column;gap:13px;background:linear-gradient(145deg,rgba(21,27,43,.94),rgba(15,20,33,.94));border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);min-height:260px}
+    .panel.active{display:flex}
+    #tab-chat{background:transparent;border:0;box-shadow:none;padding:0;min-height:0}
+    #messages{display:flex;flex-direction:column;gap:12px;min-height:320px;max-height:calc(100dvh - 390px);overflow-y:auto;padding:8px 4px 16px;scrollbar-width:thin;scrollbar-color:#343d55 transparent}
+    .msg{max-width:min(72%,620px);padding:12px 15px;border-radius:17px 17px 17px 5px;background:#171e2e;border:1px solid rgba(255,255,255,.07);align-self:flex-start;line-height:1.55;font-size:14px;overflow-wrap:anywhere;box-shadow:0 8px 24px rgba(0,0,0,.13)}
+    .msg.me{border-radius:17px 17px 5px 17px;background:linear-gradient(135deg,#7065df,#4f79df);border:0;align-self:flex-end;box-shadow:0 9px 25px rgba(87,105,226,.2)}
+    .reactions{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+    .reactions button{padding:4px 9px;font-size:11px;border-radius:999px;background:rgba(5,8,17,.25);color:#f3f4ff;border:1px solid rgba(255,255,255,.13)}
+    .reactions button:hover{background:rgba(255,255,255,.15)}
+    input{width:100%;min-width:0;padding:13px 15px;border-radius:13px;border:1px solid var(--line);background:#0d1220;color:var(--text);font-size:14px;outline:none;transition:border .15s,box-shadow .15s}
+    input::placeholder{color:#717c95}
+    input:focus{border-color:rgba(139,124,255,.75);box-shadow:0 0 0 3px rgba(139,124,255,.12)}
+    .panel input{border-radius:13px}
+    .panel button{align-self:flex-start;padding:11px 17px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;font-size:13px;box-shadow:0 7px 20px rgba(95,105,225,.2)}
+    #pollList,#eventList{display:flex;flex-direction:column;gap:10px}
+    #pollList>div,#eventList>div{padding:14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.035);line-height:1.5}
+    #pollList strong{display:block;margin-bottom:9px}
+    #pollList button{display:block;width:100%;text-align:left;margin-top:7px!important;background:#222a3d;box-shadow:none;border:1px solid var(--line)}
+    footer{position:sticky;bottom:0;padding:12px 0 max(18px,env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;background:linear-gradient(180deg,transparent,rgba(9,11,20,.96) 25%);z-index:3}
+    footer input{border-radius:15px;padding:15px 17px;background:#151b2a;border-color:rgba(255,255,255,.1)}
+    #sendBtn{flex:0 0 auto;padding:14px 21px;border-radius:14px;background:linear-gradient(135deg,#8b7cff,#5b8cff);box-shadow:0 8px 22px rgba(91,120,255,.25);font-size:13px}
+    .hidden{display:none!important}
+    @media(min-width:760px){
+      .app-shell{padding:0 38px}
+      .welcome{padding-top:34px}
+      #messages{max-height:calc(100dvh - 405px)}
+      .panel:not(#tab-chat){padding:26px}
+    }
+    @media(max-width:600px){
+      .app-shell{padding:0 15px}
+      header{min-height:76px}
+      .brand-mark{width:38px;height:38px;border-radius:13px}
+      #roomTitle{font-size:15px}
+      #enablePushBtn{padding:9px 11px;font-size:11px}
+      .welcome{padding:22px 0 15px}
+      .welcome h1{font-size:25px}
+      nav{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+      nav button{padding:10px 4px;font-size:11px}
+      main{padding-top:15px}
+      .panel{padding:17px;border-radius:18px}
+      #tab-chat{padding:0}
+      #messages{max-height:calc(100dvh - 350px);min-height:240px}
+      .msg{max-width:86%;font-size:13.5px}
+      footer{gap:7px}
+      footer input{padding:14px 13px}
+      #sendBtn{padding:14px 15px}
+    }
+    @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="brand">
+        <div class="brand-mark">B</div>
+        <div>
+          <strong id="roomTitle">Bizim Oda</strong>
+          <div id="presenceText">Bağlanıyor...</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="enablePushBtn">♧ Bildirimleri aç</button>
+      </div>
+    </header>
+
+    <section class="welcome">
+      <div class="eyebrow">ÖZEL ALANINIZ</div>
+      <h1>Birlikte olduğumuz yer.</h1>
+      <p>Sohbet edin, plan yapın ve anılarınızı burada biriktirin.</p>
+    </section>
+
+    <nav aria-label="Ana menü">
+      <button data-tab="chat">Sohbet</button>
+      <button class="ghost" data-tab="poll">Anket</button>
+      <button class="ghost" data-tab="calendar">Takvim</button>
+      <button class="ghost" data-tab="announce">Duyuru</button>
+    </nav>
+
+    <main>
+      <div id="announcementBox" class="banner hidden"></div>
+
+      <section id="tab-chat" class="panel active">
+        <div id="messages"></div>
+      </section>
+
+      <section id="tab-poll" class="panel">
+        <div>
+          <div class="eyebrow">BİRLİKTE KARAR VERİN</div>
+          <h2 style="font-size:20px;margin:7px 0 2px">Yeni anket oluştur</h2>
+          <p style="font-size:13px;color:var(--muted);margin:0">Herkes fikrini söylesin, kararı birlikte verin.</p>
+        </div>
+        <input id="pollQuestion" placeholder="Anket sorusu (örn. Bu akşam ne izleyelim?)" />
+        <input id="pollOptions" placeholder="Seçenekleri virgülle ayır (Film, Dizi, Oyun)" />
+        <button id="createPollBtn">＋ Anketi paylaş</button>
+        <div id="pollList"></div>
+      </section>
+
+      <section id="tab-calendar" class="panel">
+        <div>
+          <div class="eyebrow">PLANLARINIZ</div>
+          <h2 style="font-size:20px;margin:7px 0 2px">Ortak takvim</h2>
+          <p style="font-size:13px;color:var(--muted);margin:0">Güzel günleri birlikte planlayın.</p>
+        </div>
+        <input id="eventTitle" placeholder="Ortak plan başlığı" />
+        <input id="eventDate" type="date" />
+        <button id="addEventBtn">＋ Takvime ekle</button>
+        <div id="eventList"></div>
+      </section>
+
+      <section id="tab-announce" class="panel">
+        <div>
+          <div class="eyebrow">ÖNEMLİ NOTLAR</div>
+          <h2 style="font-size:20px;margin:7px 0 2px">Sabit duyuru</h2>
+          <p style="font-size:13px;color:var(--muted);margin:0">Sohbet alanının üstünde görünecek bir not bırakın.</p>
+        </div>
+        <input id="announceInput" placeholder="Duyuru yaz..." />
+        <button id="saveAnnounceBtn">Duyuruyu güncelle</button>
+      </section>
+    </main>
+
+    <footer id="chatFooter">
+      <input id="msgInput" placeholder="Güzel bir şeyler yaz..." autocomplete="off" />
+      <button id="sendBtn">Gönder&nbsp; ↗</button>
+    </footer>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getDatabase, ref, push, set, onValue, update, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const CONFIG = {
+      roomId: "bizim-oda-01",
+      vapidPublicKey: "BURAYA_VAPID_PUBLIC_KEY",
+      pushEndpoint: "https://SENIN-WORKER-VEYA-FUNCTION-URL/send-push",
+      firebase: {
+        apiKey: "AIzaSyCubMi9vmTI14h6H-N__YUzeuMZ9VDl4rQ",
+        authDomain: "wpcakma.firebaseapp.com",
+        databaseURL: "https://wpcakma-default-rtdb.firebaseio.com",
+        projectId: "wpcakma",
+        storageBucket: "wpcakma.firebasestorage.app",
+        messagingSenderId: "277142877678",
+        appId: "1:277142877678:web:7680fa1aa9bb9d52eccaff",
+        measurementId: "G-1CTJCBW2F8"
+      }
+    };
+
+    const app = initializeApp(CONFIG.firebase);
+    isSupported().then((ok) => { if (ok) getAnalytics(app); }).catch(() => {});
+
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+    let me = null;
+    let listening = false;
+
+    // Sekme geçişi
+    document.querySelectorAll("nav button").forEach((btn) => {
+      btn.onclick = () => {
+        const t = btn.dataset.tab;
+        document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("ghost", b !== btn));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${t}`));
+        document.getElementById("chatFooter").classList.toggle("hidden", t !== "chat");
+      };
+    });
+
+    // Anonim giriş + presence
+    signInAnonymously(auth).catch((err) => {
+      document.getElementById("presenceText").textContent = "Giriş hatası";
+      console.error(err);
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (!user) return;
+      me = user.uid;
+      const myPresence = ref(db, `chatRooms/${CONFIG.roomId}/presence/${me}`);
+      set(myPresence, { online: true, lastSeen: Date.now() });
+      onDisconnect(myPresence).set({ online: false, lastSeen: Date.now() });
+      if (!listening) {
+        listening = true;
+        listenRoom();
+      }
+    });
+
+    function listenRoom() {
+      onValue(ref(db, `chatRooms/${CONFIG.roomId}/presence`), (snap) => {
+        const data = snap.val() || {};
+        const otherOnline = Object.entries(data).some(([uid, v]) => uid !== me && v && v.online);
+        const el = document.getElementById("presenceText");
+        el.textContent = otherOnline ? "Diğer kişi çevrimiçi" : "Çevrimdışı";
+        el.classList.toggle("online", otherOnline);
+      });
+
+      onValue(ref(db, `chatRooms/${CONFIG.roomId}/announcement`), (snap) => {
+        const text = snap.val();
+        const box = document.getElementById("announcementBox");
+        box.textContent = text ? `Duyuru: ${text}` : "";
+        box.classList.toggle("hidden", !text);
+      });
+
+      onValue(ref(db, `chatRooms/${CONFIG.roomId}/messages`), (snap) => {
+        const msgs = snap.val() || {};
+        const box = document.getElementById("messages");
+        box.innerHTML = "";
+        Object.entries(msgs).forEach(([id, m]) => {
+          const el = document.createElement("div");
+          el.className = `msg ${m.sender === me ? "me" : ""}`;
+          const counts = m.reactions || {};
+          el.innerHTML = `
+            <div>${escapeHtml(m.text)}</div>
+            <div class="reactions">
+              ${["❤️","😂","👍"].map((emo) => `<button type="button" data-id="${id}" data-emo="${emo}">${emo} ${counts[emo] || 0}</button>`).join("")}
+            </div>`;
+          el.querySelectorAll("button").forEach((b) => {
+            b.onclick = () => {
+              const cur = (m.reactions && m.reactions[b.dataset.emo]) || 0;
+              update(ref(db, `chatRooms/${CONFIG.roomId}/messages/${id}/reactions`), { [b.dataset.emo]: cur + 1 });
+            };
+          });
+          box.appendChild(el);
+        });
+        box.scrollTop = box.scrollHeight;
+      });
+
+      onValue(ref(db, `chatRooms/${CONFIG.roomId}/polls`), (snap) => {
+        const polls = snap.val() || {};
+        const list = document.getElementById("pollList");
+        list.innerHTML = "";
+        Object.entries(polls).forEach(([id, p]) => {
+          const wrap = document.createElement("div");
+          wrap.innerHTML = `<strong>${escapeHtml(p.question)}</strong>`;
+          (p.options || []).forEach((opt, i) => {
+            const votes = (p.votes && p.votes[i]) || 0;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.textContent = `${opt} (${votes})`;
+            btn.onclick = () => update(ref(db, `chatRooms/${CONFIG.roomId}/polls/${id}/votes`), { [i]: votes + 1 });
+            wrap.appendChild(btn);
+          });
+          list.appendChild(wrap);
+        });
+      });
+
+      onValue(ref(db, `chatRooms/${CONFIG.roomId}/calendar`), (snap) => {
+        const items = snap.val() || {};
+        const list = document.getElementById("eventList");
+        list.innerHTML = Object.values(items)
+          .map((ev) => `<div>• ${escapeHtml(ev.date)} — ${escapeHtml(ev.title)}</div>`)
+          .join("");
+      });
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById("msgInput");
+      const text = input.value.trim();
+      if (!text || !me) return;
+      await push(ref(db, `chatRooms/${CONFIG.roomId}/messages`), {
+        sender: me,
+        text,
+        createdAt: Date.now(),
+        reactions: {}
+      });
+      input.value = "";
+      if (CONFIG.pushEndpoint.startsWith("http") && !CONFIG.pushEndpoint.includes("SENIN-WORKER")) {
+        fetch(CONFIG.pushEndpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ roomId: CONFIG.roomId, sender: me, title: "Yeni Mesaj", body: text, type: "message" })
+        }).catch(() => {});
+      }
+    }
+
+    document.getElementById("sendBtn").onclick = sendMessage;
+    document.getElementById("msgInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendMessage();
+    });
+
+    document.getElementById("createPollBtn").onclick = () => {
+      const question = document.getElementById("pollQuestion").value.trim();
+      const options = document.getElementById("pollOptions").value.split(",").map((s) => s.trim()).filter(Boolean);
+      if (!question || options.length < 2) return;
+      push(ref(db, `chatRooms/${CONFIG.roomId}/polls`), { question, options, votes: {} });
+      document.getElementById("pollQuestion").value = "";
+      document.getElementById("pollOptions").value = "";
+    };
+
+    document.getElementById("addEventBtn").onclick = () => {
+      const title = document.getElementById("eventTitle").value.trim();
+      const date = document.getElementById("eventDate").value;
+      if (!title || !date) return;
+      push(ref(db, `chatRooms/${CONFIG.roomId}/calendar`), { title, date });
+      document.getElementById("eventTitle").value = "";
+    };
+
+    document.getElementById("saveAnnounceBtn").onclick = () => {
+      const val = document.getElementById("announceInput").value.trim();
+      set(ref(db, `chatRooms/${CONFIG.roomId}/announcement`), val);
+    };
+
+    document.getElementById("enablePushBtn").onclick = async () => {
+      if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+        return alert("Bu tarayıcı Web Push desteklemiyor.");
+      }
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted") return;
+      const reg = await navigator.serviceWorker.register("/sw.js");
+      const sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(CONFIG.vapidPublicKey)
+      });
+      if (me) {
+        await set(ref(db, `chatRooms/${CONFIG.roomId}/subscriptions/${me}`), JSON.parse(JSON.stringify(sub)));
+      }
+      alert("Bildirimler aktif.");
+    };
+
+    function urlBase64ToUint8Array(base64) {
+      const pad = "=".repeat((4 - (base64.length % 4)) % 4);
+      const raw = atob((base64 + pad).replace(/-/g, "+").replace(/_/g, "/"));
+      return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+  </script>
+</body>
+</html>
